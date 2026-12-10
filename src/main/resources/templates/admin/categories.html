@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<h3>Vehicle categories &amp; rental rates (Rs)</h3>
+<p class="text-muted">Fields: name, base daily rate, driver per day, late fine per hour, extra km rate, included km per day, security deposit. Vehicles take their daily rate from the vehicle record; these values drive driver, fine, mileage and deposit charges.</p>
+<h6>Add category</h6>
+<form th:action="@{/admin/categories/save}" method="post" class="row g-2 mb-4">
+<div class="col-md-2"><input class="form-control" name="name" placeholder="Name" required></div><div class="col-md-2"><input class="form-control" type="number" name="baseDailyRate" placeholder="Base/day" required></div>
+<div class="col-md-2"><input class="form-control" type="number" name="driverDailyRate" placeholder="Driver/day" required></div><div class="col-md-1"><input class="form-control" type="number" name="lateFinePerHour" placeholder="Late/h" required></div>
+<div class="col-md-1"><input class="form-control" type="number" step="0.1" name="extraKmRate" placeholder="Rs/km" required></div><div class="col-md-1"><input class="form-control" type="number" name="includedKmPerDay" placeholder="km/day" required></div>
+<div class="col-md-2"><input class="form-control" type="number" name="depositAmount" placeholder="Deposit" required></div><div class="col-md-1"><button class="btn btn-primary">Add</button></div></form>
+<div class="mb-2" th:each="c:${items}"><form th:action="@{/admin/categories/save}" method="post" class="row g-2"><input type="hidden" name="id" th:value="${c.id}">
+<div class="col-md-2"><input class="form-control" name="name" th:value="${c.name}"></div><div class="col-md-2"><input class="form-control" type="number" name="baseDailyRate" th:value="${c.baseDailyRate}"></div>
+<div class="col-md-2"><input class="form-control" type="number" name="driverDailyRate" th:value="${c.driverDailyRate}"></div><div class="col-md-1"><input class="form-control" type="number" name="lateFinePerHour" th:value="${c.lateFinePerHour}"></div>
+<div class="col-md-1"><input class="form-control" type="number" step="0.1" name="extraKmRate" th:value="${c.extraKmRate}"></div><div class="col-md-1"><input class="form-control" type="number" name="includedKmPerDay" th:value="${c.includedKmPerDay}"></div>
+<div class="col-md-2"><input class="form-control" type="number" name="depositAmount" th:value="${c.depositAmount}"></div><div class="col-md-1"><button class="btn btn-success">Save</button></div></form>
+<form th:action="@{/admin/categories/{id}/delete(id=${c.id})}" method="post"><button class="btn btn-sm btn-link text-danger">Delete <span th:text="${c.name}"></span></button></form></div>
+</main>
+</body></html>

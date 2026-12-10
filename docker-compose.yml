@@ -1,0 +1,5 @@
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_DB: crfms, POSTGRES_USER: crfms, POSTGRES_PASSWORD: crfms}
+    ports: ["5432:5432"]

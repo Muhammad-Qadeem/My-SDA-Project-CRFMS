@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<h3>Customers</h3><table class="table align-middle"><tr><th>Name</th><th>Email</th><th>Age</th><th>Verification</th><th>License expiry</th><th>Blacklist</th></tr>
+<tr th:each="u:${items}"><td th:text="${u.name}"></td><td th:text="${u.email}"></td><td th:text="${u.age()}"></td><td th:text="${u.verification}"></td><td th:text="${u.licenseExpiry}"></td>
+<td><form th:action="@{/staff/customers/{id}/blacklist(id=${u.id})}" method="post" class="d-flex gap-1"><input th:unless="${u.blacklisted}" class="form-control form-control-sm" name="reason" placeholder="Reason">
+<button class="btn btn-sm" th:classappend="${u.blacklisted}?'btn-success':'btn-danger'" th:text="${u.blacklisted}?'Un-blacklist':'Blacklist'"></button></form><small th:text="${u.blacklistReason}"></small></td></tr></table>
+</main>
+</body></html>

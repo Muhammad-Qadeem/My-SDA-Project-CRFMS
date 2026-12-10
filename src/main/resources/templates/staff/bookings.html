@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<h3>All bookings</h3>
+<div class="card mb-3" th:each="b:${items}"><div class="card-body">
+<div class="d-flex justify-content-between"><h6 th:text="'#'+${b.id}+' '+${b.vehicle.label()}+' - '+${b.customer.name}"></h6><span class="badge bg-primary" th:text="${b.status}"></span></div>
+<small><span th:text="${#temporals.format(b.startAt,'dd MMM HH:mm')}"></span> to <span th:text="${#temporals.format(b.endAt,'dd MMM HH:mm')}"></span> | <span th:text="${b.pickupBranch.name}"></span> &rarr; <span th:text="${b.returnBranch.name}"></span> |
+ <span th:if="${!b.withDriver}">Self-drive</span><span th:if="${b.withDriver}">With driver: <b th:text="${b.driver!=null}?${b.driver.name}:'NOT ASSIGNED'"></b></span> | Agreement: <b th:text="${b.agreementAccepted}?'signed':'pending'"></b></small>
+<span class="badge bg-danger" th:if="${b.late()}">LATE</span>
+<div th:if="${b.status.name()=='CONFIRMED'}" class="mt-2">
+ <form th:if="${b.withDriver and b.driver==null}" th:action="@{/staff/bookings/{id}/assign(id=${b.id})}" method="post" class="row g-2 mb-2"><div class="col-auto"><select class="form-select form-select-sm" name="driverId">
+  <option th:each="d:${@rentalService.availableDrivers(b)}" th:value="${d.id}" th:text="${d.name}"></option></select></div><div class="col-auto"><button class="btn btn-sm btn-info">Assign driver</button></div></form>
+ <details><summary>Record pickup</summary><form th:action="@{/staff/bookings/{id}/pickup(id=${b.id})}" method="post" enctype="multipart/form-data" class="row g-2 mt-1">
+  <div class="col-md-2"><input class="form-control" type="number" step="0.1" name="odometer" th:value="${b.vehicle.odometer}" required></div>
+  <div class="col-md-2"><input class="form-control" type="number" step="1" min="0" max="100" name="fuel" placeholder="Fuel %" th:value="${b.vehicle.fuelLevel}" required></div>
+  <div class="col-md-3"><input class="form-control" type="file" name="photos" multiple accept="image/*"></div>
+  <div class="col-md-3"><input class="form-control" name="notes" placeholder="Condition notes"></div><div class="col-md-2"><button class="btn btn-success">Hand over</button></div></form></details></div>
+<div th:if="${b.status.name()=='PICKED_UP'}" class="mt-2">
+ <small>Pickup: odo <span th:text="${b.pickupOdo}"></span>, fuel <span th:text="${b.pickupFuel}"></span>%</small>
+ <span th:if="${b.pickupPhotos}"><a th:each="p:${#strings.arraySplit(b.pickupPhotos,',')}" th:href="@{${p}}" target="_blank">photo </a></span>
+ <details><summary>Record return &amp; bill</summary><form th:action="@{/staff/bookings/{id}/return(id=${b.id})}" method="post" class="row g-2 mt-1">
+  <div class="col-md-2"><input class="form-control" type="number" step="0.1" name="odometer" placeholder="Return odometer" required></div>
+  <div class="col-md-2"><input class="form-control" type="number" min="0" max="100" name="fuel" placeholder="Fuel %" required></div>
+  <div class="col-md-2"><input class="form-control" type="number" min="0" step="1" name="damage" placeholder="Damage Rs" value="0"></div>
+  <div class="col-md-2"><select class="form-select" name="returnBranchId"><option th:each="x:${branches}" th:value="${x.id}" th:selected="${x.id==b.returnBranch.id}" th:text="${x.name}"></option></select></div>
+  <div class="col-md-2"><input class="form-control" name="notes" placeholder="Inspection notes"></div><div class="col-md-2"><button class="btn btn-warning">Complete return</button></div></form></details></div>
+<div th:if="${b.status.name()=='COMPLETED'}" class="mt-1">Total Rs <span th:text="${b.total}"></span>, refund Rs <span th:text="${b.refund}"></span> <a th:href="@{/invoice/{id}(id=${b.id})}">invoice</a></div>
+</div></div>
+</main>
+</body></html>

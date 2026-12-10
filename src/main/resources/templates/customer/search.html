@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<h3>Search vehicles</h3>
+<form method="get" th:action="@{/customer/search}" class="row g-2 mb-3">
+<div class="col-md-2"><select class="form-select" name="city"><option value="">Any city</option><option th:each="c:${cities}" th:value="${c}" th:text="${c}" th:selected="${c==q.city}"></option></select></div>
+<div class="col-md-2"><select class="form-select" name="branchId"><option value="">Any branch</option><option th:each="b:${branches}" th:value="${b.id}" th:text="${b.name}" th:selected="${b.id==q.branchId}"></option></select></div>
+<div class="col-md-2"><input class="form-control" type="datetime-local" name="startAt" th:value="${startAt}"></div>
+<div class="col-md-2"><input class="form-control" type="datetime-local" name="endAt" th:value="${endAt}"></div>
+<div class="col-md-2"><select class="form-select" name="categoryId"><option value="">Any category</option><option th:each="c:${cats}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id==q.categoryId}"></option></select></div>
+<div class="col-md-1"><input class="form-control" type="number" name="maxPrice" placeholder="Max Rs/day" th:value="${q.maxPrice}"></div>
+<div class="col-md-1"><select class="form-select" name="transmission"><option value="">Any</option><option value="MANUAL" th:selected="${q.transmission=='MANUAL'}">Manual</option><option value="AUTOMATIC" th:selected="${q.transmission=='AUTOMATIC'}">Auto</option></select></div>
+<div class="col-12"><button class="btn btn-primary">Search</button> <small class="text-muted" th:unless="${hasDates}">Pick dates to filter by live availability.</small></div></form>
+<div class="row"><div class="col-md-4 mb-3" th:each="v:${results}"><div class="card card-car h-100">
+<img th:if="${v.photo}" th:src="@{${v.photo}}" class="card-img-top"><div th:unless="${v.photo}" class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height:160px">No photo</div>
+<div class="card-body"><h5 th:text="${v.make+' '+v.model+' '+v.modelYear}"></h5>
+<div><span class="badge bg-info" th:text="${v.category.name}"></span> <span class="badge bg-secondary" th:text="${v.transmission}"></span> <span class="badge" th:classappend="${v.status.name()=='AVAILABLE'?'bg-success':'bg-warning text-dark'}" th:text="${v.status}"></span></div>
+<p class="mb-1" th:text="${v.branch.name+', '+v.branch.city}"></p><p class="fw-bold" th:text="'Rs '+${#numbers.formatDecimal(v.dailyRate,1,'COMMA',0,'POINT')}+' / day'"></p>
+<a class="btn btn-sm btn-success" th:href="@{/customer/book(vehicleId=${v.id},startAt=${startAt},endAt=${endAt})}">Book</a></div></div></div>
+<p th:if="${results.isEmpty()}" class="text-muted">No vehicles match / available.</p></div>
+</main>
+</body></html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<h3>Welcome, <span th:text="${u.name}"></span></h3>
+<div class="alert" th:classappend="${u.blacklisted}?'alert-danger':(${u.verification.name()=='APPROVED'}?'alert-success':'alert-warning')">
+ Verification: <b th:text="${u.verification}"></b> <span th:if="${u.blacklisted}">- BLACKLISTED</span>
+ <span th:if="${u.verification.name()=='REJECTED'}" th:text="'- '+${u.verificationNote}"></span>
+ <a th:if="${u.verification.name()!='APPROVED'}" th:href="@{/customer/profile}" class="ms-2">Upload / update documents</a></div>
+<a class="btn btn-primary mb-3" th:href="@{/customer/search}">Search &amp; book a car</a>
+<h5>Active &amp; upcoming rentals</h5>
+<table class="table"><tr><th>#</th><th>Vehicle</th><th>Pickup</th><th>Return</th><th>Status</th></tr>
+<tr th:each="b:${active}"><td th:text="${b.id}"></td><td th:text="${b.vehicle.label()}"></td><td th:text="${#temporals.format(b.startAt,'dd MMM HH:mm')}"></td><td th:text="${#temporals.format(b.endAt,'dd MMM HH:mm')}"></td><td th:text="${b.status}"></td></tr></table>
+<p class="text-muted">Total bookings: <span th:text="${bookings.size()}"></span></p>
+</main>
+</body></html>

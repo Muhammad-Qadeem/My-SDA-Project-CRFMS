@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<h3>CNIC &amp; driving license</h3>
+<p>Status: <b th:text="${u.verification}"></b> <span th:text="${u.verificationNote}"></span></p>
+<form th:action="@{/customer/profile}" method="post" enctype="multipart/form-data" class="row g-3" style="max-width:700px">
+<div class="col-md-6"><label>CNIC number</label><input class="form-control" name="cnic" th:value="${u.cnic}" required></div>
+<div class="col-md-6"><label>Date of birth</label><input class="form-control" type="date" name="dob" th:value="${u.dob}" required></div>
+<div class="col-md-6"><label>License expiry</label><input class="form-control" type="date" name="licenseExpiry" th:value="${u.licenseExpiry}" required></div><div class="col-md-6"></div>
+<div class="col-md-6"><label>CNIC image</label><input class="form-control" type="file" name="cnicFile" accept="image/*,.pdf"><a th:if="${u.cnicPath}" th:href="@{${u.cnicPath}}">current file</a></div>
+<div class="col-md-6"><label>License image</label><input class="form-control" type="file" name="licenseFile" accept="image/*,.pdf"><a th:if="${u.licensePath}" th:href="@{${u.licensePath}}">current file</a></div>
+<div class="col-12"><button class="btn btn-primary">Submit for verification</button></div></form>
+</main>
+</body></html>

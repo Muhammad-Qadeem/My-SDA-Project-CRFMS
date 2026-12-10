@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<h3>User accounts</h3>
+<form th:action="@{/admin/users/save}" method="post" class="row g-2 mb-3"><div class="col-md-2"><input class="form-control" name="name" placeholder="Name" required></div><div class="col-md-3"><input class="form-control" type="email" name="email" placeholder="Email" required></div>
+<div class="col-md-2"><input class="form-control" type="password" name="password" placeholder="Password" required></div><div class="col-md-2"><select class="form-select" name="role"><option th:each="r:${roles}" th:value="${r}" th:text="${r}"></option></select></div>
+<div class="col-md-2"><select class="form-select" name="branchId"><option value="">No branch</option><option th:each="b:${branches}" th:value="${b.id}" th:text="${b.name}"></option></select></div><div class="col-md-1"><button class="btn btn-primary">Create</button></div></form>
+<table class="table align-middle"><tr><th>Name</th><th>Email</th><th>Role</th><th>Branch</th><th>Active</th><th>Edit role/branch</th><th></th></tr>
+<tr th:each="u:${items}"><td th:text="${u.name}"></td><td th:text="${u.email}"></td><td th:text="${u.role}"></td><td th:text="${u.branch}!=null?${u.branch.name}:'-'"></td><td th:text="${u.active}"></td>
+<td><form th:action="@{/admin/users/save}" method="post" class="d-flex gap-1"><input type="hidden" name="id" th:value="${u.id}"><input type="hidden" name="name" th:value="${u.name}"><input type="hidden" name="email" th:value="${u.email}">
+<select class="form-select form-select-sm" name="role"><option th:each="r:${roles}" th:value="${r}" th:text="${r}" th:selected="${r==u.role}"></option></select>
+<select class="form-select form-select-sm" name="branchId"><option value="">-</option><option th:each="b:${branches}" th:value="${b.id}" th:text="${b.name}" th:selected="${u.branch!=null and u.branch.id==b.id}"></option></select>
+<input class="form-control form-control-sm" type="password" name="password" placeholder="new password?"><button class="btn btn-sm btn-success">Save</button></form></td>
+<td><form th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post"><button class="btn btn-sm btn-outline-secondary" th:text="${u.active}?'Deactivate':'Activate'"></button></form></td></tr></table>
+</main>
+</body></html>

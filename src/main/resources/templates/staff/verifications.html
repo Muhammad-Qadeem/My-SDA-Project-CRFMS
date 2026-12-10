@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<h3>Pending verifications</h3>
+<div class="card mb-3" th:each="u:${items}"><div class="card-body"><h5 th:text="${u.name}+' ('+${u.email}+')'"></h5>
+<p>CNIC <b th:text="${u.cnic}"></b> | DOB <span th:text="${u.dob}"></span> (age <span th:text="${u.age()}"></span>) | License expiry <b th:text="${u.licenseExpiry}"></b></p>
+<a th:href="@{${u.cnicPath}}" target="_blank">View CNIC</a> | <a th:href="@{${u.licensePath}}" target="_blank">View license</a>
+<form th:action="@{/staff/verify/{id}(id=${u.id})}" method="post" class="row g-2 mt-2"><div class="col-md-6"><input class="form-control" name="note" placeholder="Note (required when rejecting)"></div>
+<div class="col-auto"><button class="btn btn-success" name="decision" value="approve">Approve</button> <button class="btn btn-danger" name="decision" value="reject">Reject</button></div></form></div></div>
+<p th:if="${items.isEmpty()}" class="text-muted">Nothing pending.</p>
+</main>
+</body></html>

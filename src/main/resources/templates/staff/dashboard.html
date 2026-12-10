@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<h3>Branch staff dashboard</h3><div class="row g-3">
+<div class="col-md-2"><div class="card text-bg-warning"><div class="card-body"><h2 th:text="${pending}"></h2>Pending verifications</div></div></div>
+<div class="col-md-2"><div class="card text-bg-info"><div class="card-body"><h2 th:text="${toPickup}"></h2>Awaiting pickup</div></div></div>
+<div class="col-md-2"><div class="card text-bg-primary"><div class="card-body"><h2 th:text="${active}"></h2>Active rentals</div></div></div>
+<div class="col-md-2"><div class="card text-bg-danger"><div class="card-body"><h2 th:text="${late}"></h2>Late rentals</div></div></div>
+<div class="col-md-2"><div class="card text-bg-secondary"><div class="card-body"><h2 th:text="${needDriver}"></h2>Need driver</div></div></div>
+<div class="col-md-2"><div class="card text-bg-dark"><div class="card-body"><h2 th:text="${openComplaints}"></h2>Open complaints</div></div></div></div>
+</main>
+</body></html>

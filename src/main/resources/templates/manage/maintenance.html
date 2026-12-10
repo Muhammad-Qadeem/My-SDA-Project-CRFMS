@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<h3>Maintenance</h3>
+<div class="alert alert-warning" th:if="${!due.isEmpty()}"><b>Service due / due soon:</b>
+<div th:each="v:${due}" th:text="${v.label()}+' - '+${#numbers.formatDecimal(v.kmToService(),1,0)}+' km left; last service '+${v.lastServiceDate}+' ('+${v.status}+')'"></div></div>
+<form th:action="@{/manage/maintenance/schedule}" method="post" class="row g-2 mb-3">
+<div class="col-md-3"><select class="form-select" name="vehicleId"><option th:each="v:${vehicles}" th:value="${v.id}" th:text="${v.label()}"></option></select></div>
+<div class="col-md-4"><input class="form-control" name="description" placeholder="Service description" required></div>
+<div class="col-md-3"><input class="form-control" type="date" name="date" required></div><div class="col-md-2"><button class="btn btn-primary">Schedule</button></div></form>
+<table class="table align-middle"><tr><th>#</th><th>Vehicle</th><th>Description</th><th>Scheduled</th><th>Status</th><th>Cost</th><th>Done</th><th>Action</th></tr>
+<tr th:each="m:${history}"><td th:text="${m.id}"></td><td th:text="${m.vehicle.label()}"></td><td th:text="${m.description}"></td><td th:text="${m.scheduledDate}"></td><td th:text="${m.status}"></td><td th:text="${m.cost}"></td><td th:text="${m.completedDate}"></td>
+<td><form th:if="${m.status=='SCHEDULED'}" th:action="@{/manage/maintenance/{id}/start(id=${m.id})}" method="post"><button class="btn btn-sm btn-warning">Start (block vehicle)</button></form>
+<form th:if="${m.status=='IN_PROGRESS'}" th:action="@{/manage/maintenance/{id}/complete(id=${m.id})}" method="post" class="d-flex gap-1"><input class="form-control form-control-sm" type="number" name="cost" placeholder="Cost" required><input class="form-control form-control-sm" name="notes" placeholder="Notes"><button class="btn btn-sm btn-success">Complete</button></form></td></tr></table>
+</main>
+</body></html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<h3>Fleet</h3>
+<div class="card mb-3"><div class="card-header" th:text="${edit}!=null?'Edit vehicle '+${edit.plate}:'Add vehicle'"></div><div class="card-body">
+<form th:action="@{/manage/vehicles/save}" method="post" enctype="multipart/form-data" class="row g-2">
+<input type="hidden" name="id" th:value="${edit}!=null?${edit.id}:''">
+<div class="col-md-2"><input class="form-control" name="plate" placeholder="Plate" th:value="${edit}!=null?${edit.plate}:''" required></div>
+<div class="col-md-2"><input class="form-control" name="make" placeholder="Make" th:value="${edit}!=null?${edit.make}:''" required></div>
+<div class="col-md-2"><input class="form-control" name="model" placeholder="Model" th:value="${edit}!=null?${edit.model}:''" required></div>
+<div class="col-md-2"><input class="form-control" type="number" name="modelYear" placeholder="Year" th:value="${edit}!=null?${edit.modelYear}:2024" required></div>
+<div class="col-md-2"><select class="form-select" name="categoryId"><option th:each="c:${cats}" th:value="${c.id}" th:text="${c.name}" th:selected="${edit}!=null and ${edit.category.id==c.id}"></option></select></div>
+<div class="col-md-2"><select class="form-select" name="branchId"><option th:each="b:${branches}" th:value="${b.id}" th:text="${b.name}" th:selected="${edit}!=null and ${edit.branch.id==b.id}"></option></select></div>
+<div class="col-md-2"><select class="form-select" name="transmission"><option value="MANUAL" th:selected="${edit}!=null and ${edit.transmission.name()=='MANUAL'}">Manual</option><option value="AUTOMATIC" th:selected="${edit}!=null and ${edit.transmission.name()=='AUTOMATIC'}">Automatic</option></select></div>
+<div class="col-md-2"><input class="form-control" type="number" name="dailyRate" placeholder="Rate/day" th:value="${edit}!=null?${edit.dailyRate}:''" required></div>
+<div class="col-md-2"><input class="form-control" type="number" step="0.1" name="odometer" placeholder="Odometer" th:value="${edit}!=null?${edit.odometer}:0" required></div>
+<div class="col-md-2"><input class="form-control" type="number" name="fuelLevel" placeholder="Fuel %" th:value="${edit}!=null?${edit.fuelLevel}:100" required></div>
+<div class="col-md-2"><input class="form-control" type="number" name="serviceIntervalKm" placeholder="Service every km" th:value="${edit}!=null?${edit.serviceIntervalKm}:5000"></div>
+<div class="col-md-2"><input class="form-control" type="number" name="serviceIntervalDays" placeholder="Service every days" th:value="${edit}!=null?${edit.serviceIntervalDays}:180"></div>
+<div class="col-md-4"><input class="form-control" type="file" name="photo" accept="image/*"></div>
+<div class="col-md-4"><button class="btn btn-primary">Save</button> <a th:if="${edit}" th:href="@{/manage/vehicles}" class="btn btn-link">Cancel</a>
+<small class="text-muted">Status is automatic.</small></div></form></div></div>
+<table class="table align-middle"><tr><th>Photo</th><th>Vehicle</th><th>Category</th><th>Branch</th><th>Trans.</th><th>Rate</th><th>Odo</th><th>Status</th><th></th></tr>
+<tr th:each="v:${items}"><td><img th:if="${v.photo}" th:src="@{${v.photo}}" class="thumb"></td><td th:text="${v.label()}"></td><td th:text="${v.category.name}"></td><td th:text="${v.branch.name}"></td><td th:text="${v.transmission}"></td>
+<td th:text="${#numbers.formatDecimal(v.dailyRate,1,'COMMA',0,'POINT')}"></td><td th:text="${v.odometer}"></td><td><span class="badge bg-secondary" th:text="${v.status}"></span> <span class="badge bg-danger" th:if="${v.serviceDue()}">service due</span></td>
+<td><a class="btn btn-sm btn-outline-primary" th:href="@{/manage/vehicles(editId=${v.id})}">Edit</a>
+<form class="d-inline" th:action="@{/manage/vehicles/{id}/delete(id=${v.id})}" method="post"><button class="btn btn-sm btn-outline-danger" onclick="return confirm('Remove vehicle?')">Remove</button></form></td></tr></table>
+</main>
+</body></html>

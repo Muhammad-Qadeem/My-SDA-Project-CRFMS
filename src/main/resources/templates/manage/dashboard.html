@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<div class="d-flex justify-content-between"><h3>Operations dashboard</h3><div>
+<a class="btn btn-sm btn-outline-primary" th:href="@{/manage/reports/revenue.csv}">Revenue CSV</a> <a class="btn btn-sm btn-outline-primary" th:href="@{/manage/reports/bookings.csv}">Bookings CSV</a>
+<a class="btn btn-sm btn-outline-primary" th:href="@{/manage/reports/fleet.csv}">Fleet CSV</a> <a class="btn btn-sm btn-outline-primary" th:href="@{/manage/reports/maintenance.csv}">Maintenance CSV</a></div></div>
+<div class="row g-3 my-1"><div class="col-md-3"><div class="card text-bg-success"><div class="card-body"><h3 th:text="'Rs '+${#numbers.formatDecimal(totalRev,1,'COMMA',0,'POINT')}"></h3>Total revenue</div></div></div>
+<div class="col-md-3"><div class="card text-bg-primary"><div class="card-body"><h3 th:text="${active}"></h3>Active rentals</div></div></div>
+<div class="col-md-3"><div class="card text-bg-danger"><div class="card-body"><h3 th:text="${late.size()}"></h3>Late rentals</div></div></div>
+<div class="col-md-3"><div class="card text-bg-dark"><div class="card-body"><h3 th:text="${utilization}+'%'"></h3>Fleet utilisation (<span th:text="${fleetSize}"></span> vehicles)</div></div></div></div>
+<div class="row g-3"><div class="col-md-6"><div class="card"><div class="card-header">Revenue per branch</div><div class="card-body">
+<div th:each="e:${revenue}" class="mb-2"><div class="d-flex justify-content-between"><span th:text="${e.key}"></span><b th:text="'Rs '+${#numbers.formatDecimal(e.value,1,'COMMA',0,'POINT')}"></b></div>
+<div class="progress"><div class="progress-bar bg-success" th:style="'width:'+${e.value*100/maxRev}+'%'"></div></div></div></div></div></div>
+<div class="col-md-6"><div class="card"><div class="card-header">Most rented vehicles</div><div class="card-body">
+<div th:each="e:${top}" class="mb-2"><div class="d-flex justify-content-between"><span th:text="${e.key}"></span><b th:text="${e.value}+' rentals'"></b></div>
+<div class="progress"><div class="progress-bar" th:style="'width:'+${e.value*100/maxTop}+'%'"></div></div></div></div></div></div>
+<div class="col-md-6"><div class="card"><div class="card-header">Fleet usage</div><div class="card-body"><div th:each="e:${usage}" class="d-flex justify-content-between"><span th:text="${e.key}"></span><b th:text="${e.value}"></b></div></div></div></div>
+<div class="col-md-6"><div class="card"><div class="card-header">Late rentals</div><div class="card-body"><div th:each="b:${late}" th:text="'#'+${b.id}+' '+${b.vehicle.label()}+' - '+${b.customer.name}+' (due '+${#temporals.format(b.endAt,'dd MMM HH:mm')}+')'"></div><span class="text-muted" th:if="${late.isEmpty()}">None</span></div></div></div>
+<div class="col-12"><div class="card"><div class="card-header">Pending maintenance</div><div class="card-body">
+<div th:each="v:${due}" class="text-danger" th:text="'Service due/soon: '+${v.label()}+' - '+${#numbers.formatDecimal(v.kmToService(),1,0)}+' km left, last service '+${v.lastServiceDate}"></div>
+<div th:each="m:${openMaint}" th:text="'Open job: '+${m.vehicle.label()}+' - '+${m.description}+' ['+${m.status}+']'"></div></div></div></div></div>
+</main>
+</body></html>

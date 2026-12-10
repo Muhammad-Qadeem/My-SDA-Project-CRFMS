@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<h3>Branches</h3>
+<form th:action="@{/admin/branches/save}" method="post" class="row g-2 mb-4"><div class="col-md-3"><input class="form-control" name="name" placeholder="New branch name" required></div><div class="col-md-3"><input class="form-control" name="city" placeholder="City" required></div>
+<div class="col-md-4"><input class="form-control" name="address" placeholder="Address" required></div><div class="col-md-2"><button class="btn btn-primary">Add</button></div></form>
+<div class="mb-2" th:each="b:${items}"><form th:action="@{/admin/branches/save}" method="post" class="row g-2"><input type="hidden" name="id" th:value="${b.id}">
+<div class="col-md-3"><input class="form-control" name="name" th:value="${b.name}"></div><div class="col-md-3"><input class="form-control" name="city" th:value="${b.city}"></div>
+<div class="col-md-4"><input class="form-control" name="address" th:value="${b.address}"></div><div class="col-md-2"><button class="btn btn-success">Update</button></div></form>
+<form th:action="@{/admin/branches/{id}/delete(id=${b.id})}" method="post"><button class="btn btn-sm btn-link text-danger">Delete <span th:text="${b.name}"></span></button></form></div>
+</main>
+</body></html>

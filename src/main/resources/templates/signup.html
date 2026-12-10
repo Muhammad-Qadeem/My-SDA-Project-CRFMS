@@ -1,0 +1,8 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head}"></head><body class="bg-light">
+<div class="container" style="max-width:460px;margin-top:6vh"><div class="card shadow"><div class="card-body"><h3>Customer sign up</h3>
+<div class="alert alert-danger" th:if="${err}" th:text="${err}"></div>
+<form th:action="@{/signup}" method="post">
+<input class="form-control mb-2" name="name" placeholder="Full name" required><input class="form-control mb-2" name="email" type="email" placeholder="Email" required>
+<input class="form-control mb-2" name="phone" placeholder="Phone" required><label class="small">Date of birth</label><input class="form-control mb-2" name="dob" type="date" required>
+<input class="form-control mb-3" name="password" type="password" placeholder="Password (min 6)" required><button class="btn btn-primary w-100">Sign up</button></form>
+<a th:href="@{/login}" class="d-block mt-3">Back to login</a></div></div></div></body></html>

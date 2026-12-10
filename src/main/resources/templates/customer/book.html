@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<h3>Book <span th:text="${v.label()}"></span></h3>
+<form th:action="@{/customer/book}" method="post" class="row g-3" style="max-width:760px" id="f">
+<input type="hidden" name="vehicleId" th:value="${v.id}">
+<div class="col-md-6"><label>Pickup</label><input class="form-control chk" type="datetime-local" name="startAt" th:value="${startAt}" required></div>
+<div class="col-md-6"><label>Return</label><input class="form-control chk" type="datetime-local" name="endAt" th:value="${endAt}" required></div>
+<div class="col-md-6"><label>Rental type</label><select class="form-select chk" name="withDriver"><option value="false">Self-drive</option><option value="true">With driver</option></select></div>
+<div class="col-md-6"><label>Return branch</label><select class="form-select chk" name="returnBranchId"><option th:each="b:${branches}" th:value="${b.id}" th:selected="${b.id==v.branch.id}" th:text="${b.name+(b.id==v.branch.id?' (no fee)':' (+Rs 1,500)')}"></option></select></div>
+<div class="col-12"><div id="quote" class="alert alert-secondary">Select dates to see live availability and price.</div></div>
+<div class="col-md-6"><label>Card number (simulated payment of deposit)</label><input class="form-control" name="card" placeholder="4111111111111111" required></div>
+<div class="col-12"><button class="btn btn-success">Pay deposit &amp; confirm</button></div></form>
+<script th:inline="javascript">
+const vid=/*[[${v.id}]]*/0;
+async function q(){const f=document.getElementById('f');const s=f.startAt.value,e=f.endAt.value;if(!s||!e)return;
+ const u=`/customer/api/availability?vehicleId=${vid}&startAt=${s}&endAt=${e}&withDriver=${f.withDriver.value}&returnBranchId=${f.returnBranchId.value}`;
+ const r=await (await fetch(u)).json();const el=document.getElementById('quote');
+ if(r.days===undefined){el.className='alert alert-warning';el.textContent=r.message;return;}
+ el.className='alert '+(r.available?'alert-success':'alert-danger');
+ el.innerHTML='<b>'+r.message+'</b><br>'+r.days+' day(s): rent Rs '+r.rent+' + driver Rs '+r.driver+' + branch fee Rs '+r.branchFee+'<br>Security deposit: Rs '+r.deposit;}
+document.querySelectorAll('.chk').forEach(x=>x.addEventListener('change',q));q();
+</script>
+</main>
+</body></html>

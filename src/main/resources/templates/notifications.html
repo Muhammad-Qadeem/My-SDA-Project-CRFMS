@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<h3>Notifications</h3><div class="list-group"><div class="list-group-item" th:each="n:${items}"><span th:text="${n.message}"></span>
+<small class="text-muted float-end" th:text="${#temporals.format(n.createdAt,'dd MMM HH:mm')}"></small></div>
+<div class="text-muted" th:if="${items.isEmpty()}">No notifications.</div></div>
+</main>
+</body></html>

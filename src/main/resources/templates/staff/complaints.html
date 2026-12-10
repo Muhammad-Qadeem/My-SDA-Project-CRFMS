@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<h3>Complaints</h3>
+<div class="card mb-2" th:each="c:${items}"><div class="card-body"><b th:text="${c.status}"></b> - <span th:text="${c.customer.name}"></span>: <span th:text="${c.body}"></span>
+<div th:if="${c.resolution}" class="text-success" th:text="'Resolved by '+${c.resolvedBy}+': '+${c.resolution}"></div>
+<form th:if="${c.status=='OPEN'}" th:action="@{/staff/complaints/{id}/resolve(id=${c.id})}" method="post" class="row g-2 mt-1"><div class="col-md-9"><input class="form-control" name="resolution" placeholder="Resolution" required></div><div class="col-md-3"><button class="btn btn-success">Resolve</button></div></form></div></div>
+<h4 class="mt-4">Customer feedback</h4><table class="table"><tr><th>Booking</th><th>Customer</th><th>Rating</th><th>Comment</th></tr>
+<tr th:each="f:${feedback}"><td th:text="${f.booking.id}"></td><td th:text="${f.customer.name}"></td><td th:text="${f.rating}+'/5'"></td><td th:text="${f.remarks}"></td></tr></table>
+</main>
+</body></html>

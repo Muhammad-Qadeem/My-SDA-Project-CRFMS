@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<div class="d-flex justify-content-between"><h3>My trips</h3><form th:action="@{/driver/availability}" method="post"><button class="btn" th:classappend="${u.driverAvailable}?'btn-success':'btn-secondary'" th:text="${u.driverAvailable}?'Available (click to go off duty)':'Off duty (click to go available)'"></button></form></div>
+<div class="card mb-3" th:each="b:${trips}"><div class="card-body"><h6 th:text="'Booking #'+${b.id}+' - '+${b.vehicle.label()}+' - customer '+${b.customer.name}+' ('+${b.customer.phone}+')'"></h6>
+<div th:text="${#temporals.format(b.startAt,'dd MMM HH:mm')}+' to '+${#temporals.format(b.endAt,'dd MMM HH:mm')}+' | pickup '+${b.pickupBranch.name}+' | booking '+${b.status}"></div>
+<div>Trip status: <span class="badge bg-info" th:text="${b.tripStatus}"></span></div>
+<div class="mt-2" th:if="${b.status.name()!='CANCELLED'}"><form class="d-inline" th:each="s:${T(java.util.List).of('EN_ROUTE','ARRIVED','TRIP_STARTED','TRIP_COMPLETED')}" th:action="@{/driver/trips/{id}/status(id=${b.id})}" method="post">
+<button class="btn btn-sm btn-outline-primary" name="status" th:value="${s}" th:text="${s}"></button> </form></div></div></div>
+<p class="text-muted" th:if="${trips.isEmpty()}">No trips assigned.</p>
+</main>
+</body></html>

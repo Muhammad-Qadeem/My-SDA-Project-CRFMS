@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<div class="card"><div class="card-body"><div class="d-flex justify-content-between"><div><h3>INVOICE</h3><div th:text="'INV-'+${b.id}"></div><div th:text="'Payment ref: '+${b.paymentRef}"></div></div>
+<div class="text-end"><strong>DriveEasy Rentals</strong><br><span th:text="${b.pickupBranch.name}"></span></div></div><hr>
+<p><b>Customer:</b> <span th:text="${b.customer.name}"></span> &middot; <b>Vehicle:</b> <span th:text="${b.vehicle.label()}"></span> &middot; <b>Type:</b> <span th:text="${b.withDriver?'With driver':'Self-drive'}"></span><br>
+<b>Period:</b> <span th:text="${#temporals.format(b.startAt,'dd MMM yyyy HH:mm')}"></span> to <span th:text="${#temporals.format(b.endAt,'dd MMM yyyy HH:mm')}"></span>
+&middot; <b>Returned:</b> <span th:text="${#temporals.format(b.returnedAt,'dd MMM yyyy HH:mm')}"></span><br>
+<b>Odometer:</b> <span th:text="${b.pickupOdo}"></span> to <span th:text="${b.returnOdo}"></span> (<span th:text="${b.kmDriven}"></span> km) &middot; <b>Fuel:</b> <span th:text="${b.pickupFuel}"></span>% to <span th:text="${b.returnFuel}"></span>%</p>
+<table class="table"><tbody>
+<tr><td th:text="'Rent ('+${b.days}+' day(s) @ Rs '+${#numbers.formatDecimal(b.vehicle.dailyRate,1,'COMMA',0,'POINT')}+')'"></td><td class="text-end" th:text="${#numbers.formatDecimal(b.rent,1,'COMMA',2,'POINT')}"></td></tr>
+<tr th:if="${b.withDriver}"><td>Driver charges</td><td class="text-end" th:text="${#numbers.formatDecimal(b.driverCharge,1,'COMMA',2,'POINT')}"></td></tr>
+<tr><td th:text="'Late fine ('+${b.lateHours}+' hour(s))'"></td><td class="text-end" th:text="${#numbers.formatDecimal(b.lateFine,1,'COMMA',2,'POINT')}"></td></tr>
+<tr><td>Fuel shortfall</td><td class="text-end" th:text="${#numbers.formatDecimal(b.fuelCharge,1,'COMMA',2,'POINT')}"></td></tr>
+<tr><td th:text="'Extra mileage ('+${b.extraKm}+' km)'"></td><td class="text-end" th:text="${#numbers.formatDecimal(b.mileageCharge,1,'COMMA',2,'POINT')}"></td></tr>
+<tr><td>Damage</td><td class="text-end" th:text="${#numbers.formatDecimal(b.damageCharge,1,'COMMA',2,'POINT')}"></td></tr>
+<tr><td>Different-branch return fee</td><td class="text-end" th:text="${#numbers.formatDecimal(b.branchFee,1,'COMMA',2,'POINT')}"></td></tr>
+<tr class="table-light fw-bold"><td>Total bill</td><td class="text-end" th:text="${#numbers.formatDecimal(b.total,1,'COMMA',2,'POINT')}"></td></tr>
+<tr><td>Security deposit paid</td><td class="text-end" th:text="${#numbers.formatDecimal(b.deposit,1,'COMMA',2,'POINT')}"></td></tr>
+<tr class="table-success fw-bold"><td>Refund to customer</td><td class="text-end" th:text="${#numbers.formatDecimal(b.refund,1,'COMMA',2,'POINT')}"></td></tr>
+<tr class="table-danger fw-bold" th:if="${b.amountDue>0}"><td>Balance payable by customer</td><td class="text-end" th:text="${#numbers.formatDecimal(b.amountDue,1,'COMMA',2,'POINT')}"></td></tr>
+</tbody></table><button class="btn btn-secondary" onclick="window.print()">Print / Save PDF</button></div></div>
+</main>
+</body></html>

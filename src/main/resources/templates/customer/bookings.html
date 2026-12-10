@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="container my-4">
+<h3>My bookings</h3>
+<div class="card mb-3" th:each="b:${bookings}"><div class="card-body">
+<div class="d-flex justify-content-between"><h5 th:text="'#'+${b.id}+' '+${b.vehicle.label()}"></h5><span class="badge bg-primary" th:text="${b.status}"></span></div>
+<div th:text="${#temporals.format(b.startAt,'dd MMM yyyy HH:mm')}+' to '+${#temporals.format(b.endAt,'dd MMM yyyy HH:mm')}+' | '+(${b.withDriver}?'With driver':'Self-drive')+' | Return: '+${b.returnBranch.name}"></div>
+<div>Deposit Rs <span th:text="${#numbers.formatDecimal(b.deposit,1,'COMMA',0,'POINT')}"></span> (ref <span th:text="${b.paymentRef}"></span>)
+ <span th:if="${b.driver}" th:text="'| Driver: '+${b.driver.name}+' ('+${b.tripStatus}+')'"></span></div>
+<div class="text-danger" th:if="${b.late()}">This rental is LATE. Fines accrue hourly.</div>
+<div th:if="${b.status.name()=='CONFIRMED'}" class="mt-2">
+ <form th:unless="${b.agreementAccepted}" th:action="@{/customer/bookings/{id}/agree(id=${b.id})}" method="post" class="border p-2 mb-2">
+  <details><summary>Read rental agreement</summary><small>I confirm the vehicle details, will return it on time with the same fuel level, accept late fines per hour, extra mileage and damage charges, and authorise deductions from my security deposit. Only the verified renter (or assigned driver) may operate the vehicle.</small></details>
+  <label><input type="checkbox" name="accept" value="true"> I accept the digital agreement</label> <button class="btn btn-sm btn-primary">Sign</button></form>
+ <span class="badge bg-success" th:if="${b.agreementAccepted}">Agreement signed</span>
+ <form class="d-inline" th:action="@{/customer/bookings/{id}/cancel(id=${b.id})}" method="post"><button class="btn btn-sm btn-outline-danger" onclick="return confirm('Cancel booking?')">Cancel</button></form></div>
+<div th:if="${b.status.name()=='CANCELLED'}" th:text="'Refund Rs '+${b.refund}+' (cancellation fee Rs '+${b.cancelFee}+')'"></div>
+<div th:if="${b.status.name()=='COMPLETED'}" class="mt-2">Total Rs <b th:text="${#numbers.formatDecimal(b.total,1,'COMMA',0,'POINT')}"></b> | Refund Rs <b th:text="${#numbers.formatDecimal(b.refund,1,'COMMA',0,'POINT')}"></b>
+ <a class="btn btn-sm btn-outline-secondary ms-2" th:href="@{/invoice/{id}(id=${b.id})}">Invoice</a>
+ <form th:unless="${b.rated}" th:action="@{/customer/bookings/{id}/feedback(id=${b.id})}" method="post" class="row g-2 mt-2"><div class="col-auto"><select name="rating" class="form-select"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
+ <div class="col-auto"><input class="form-control" name="remarks" placeholder="Comment"></div><div class="col-auto"><button class="btn btn-sm btn-primary">Rate</button></div></form></div>
+</div></div>
+<h4 class="mt-4">Complaints</h4>
+<form th:action="@{/customer/complaints}" method="post" class="row g-2 mb-3"><div class="col-md-3"><select name="bookingId" class="form-select"><option value="">General</option><option th:each="b:${bookings}" th:value="${b.id}" th:text="'Booking #'+${b.id}"></option></select></div>
+<div class="col-md-7"><input class="form-control" name="body" placeholder="Describe your complaint" required></div><div class="col-md-2"><button class="btn btn-warning">File complaint</button></div></form>
+<ul class="list-group"><li class="list-group-item" th:each="c:${complaints}"><b th:text="${c.status}"></b>: <span th:text="${c.body}"></span><div th:if="${c.resolution}" class="text-success" th:text="'Resolution: '+${c.resolution}"></div></li></ul>
+</main>
+</body></html>
